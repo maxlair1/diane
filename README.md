@@ -26,7 +26,7 @@
 |---|---|
 | Shell | **Tauri 2** (not Electron: smaller, system webview) |
 | Sidecar | Node, with the TypeScript compiler API or ts-morph for type-aware scanning |
-| UI | React + Vite + **shadcn/ui** |
+| UI | React + Vite; component library open (shadcn/ui dropped) |
 | Rendering | Live iframe through a local proxy, clipped to the component |
 | Storage | JSON + `.md` notes in the app data dir; rebuildable derived cache |
 | Agents | MCP server, with hooks and skills registered at user level |
@@ -113,13 +113,13 @@ Start with a read-only report. Then apply with a diff preview, a warning on unco
 <details>
 <summary><b>Stack decisions in full</b></summary>
 
-**Decided:** Tauri 2, React + Vite, shadcn/ui, live clipped iframe, JSON + md storage, MCP with user-level registration.
+**Decided:** Tauri 2, React + Vite, live clipped iframe, JSON + md storage, MCP with user-level registration.
 
 **Proposed (not confirmed):** Node sidecar with TS compiler API or ts-morph, TypeScript MCP SDK, zod schemas, CodeMirror 6 editor, Zustand, SQLite for derived data, plain CSS transforms for the canvas, Playwright and golden snapshots for tests.
 
 **Rejected:** Electron (size, performance), TUI (can't render a live canvas), node graph as the main view (overstimulating), YAML (JSON is written constantly).
 
-**Open:** how to package the Node sidecar for distribution; assume Node is installed for the MVP.
+**Open:** UI component library; how to package the Node sidecar for distribution; assume Node is installed for the MVP.
 
 **Risks:** Linux webview differences, proxy fragility beyond Vite, TypeScript scan speed on large repos.
 </details>
