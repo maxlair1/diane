@@ -26,10 +26,33 @@
 |---|---|
 | Shell | **Tauri 2** (not Electron: smaller, system webview) |
 | Sidecar | Node, with the TypeScript compiler API or ts-morph for type-aware scanning |
-| UI | React + Vite; component library open (shadcn/ui dropped) |
+| UI | React + Vite + **Base UI** (unstyled), CSS Modules, `tokens.json` |
+| Workbench | **Storybook**: every UI component has a story; used for tweaks and branch demos |
 | Rendering | Live iframe through a local proxy, clipped to the component |
 | Storage | JSON + `.md` notes in the app data dir; rebuildable derived cache |
 | Agents | MCP server, with hooks and skills registered at user level |
+
+## Structure
+
+```
+src/
+  components/
+    Button/
+      Button.tsx          Base UI wrapper
+      Button.module.css   styles from token variables only
+      Button.stories.tsx  required for every component
+      index.ts
+  tokens/
+    tokens.json           source of truth for design tokens
+    tokens.ts             writes tokens as CSS variables (--color-bg, --space-2)
+  styles/global.css
+  App.tsx
+  main.tsx
+.storybook/               loads tokens + global.css
+src-tauri/                Tauri shell (Rust)
+```
+
+Run: `bun run tauri dev` (app), `bun run storybook` (components on :6006).
 
 ## MVP
 
@@ -113,13 +136,13 @@ Start with a read-only report. Then apply with a diff preview, a warning on unco
 <details>
 <summary><b>Stack decisions in full</b></summary>
 
-**Decided:** Tauri 2, React + Vite, live clipped iframe, JSON + md storage, MCP with user-level registration.
+**Decided:** Tauri 2, React + Vite, Base UI + CSS Modules + `tokens.json`, Storybook, live clipped iframe, JSON + md storage, MCP with user-level registration.
 
 **Proposed (not confirmed):** Node sidecar with TS compiler API or ts-morph, TypeScript MCP SDK, zod schemas, CodeMirror 6 editor, Zustand, SQLite for derived data, plain CSS transforms for the canvas, Playwright and golden snapshots for tests.
 
 **Rejected:** Electron (size, performance), TUI (can't render a live canvas), node graph as the main view (overstimulating), YAML (JSON is written constantly).
 
-**Open:** UI component library; how to package the Node sidecar for distribution; assume Node is installed for the MVP.
+**Open:** how to package the Node sidecar for distribution; assume Node is installed for the MVP.
 
 **Risks:** Linux webview differences, proxy fragility beyond Vite, TypeScript scan speed on large repos.
 </details>
@@ -127,7 +150,7 @@ Start with a read-only report. Then apply with a diff preview, a warning on unco
 <details>
 <summary><b>Build process</b></summary>
 
-1. Setup: build repo, a messy fixture app, PRODUCT.md, DECISIONS.md, short CLAUDE.md, test tooling.
+1. Setup: build repo, Storybook with a story per component, a messy fixture app, PRODUCT.md, DECISIONS.md, short CLAUDE.md, test tooling.
 2. Spike: proxy + injection. Gate: go or no-go by hand.
 3. Contracts: agent drafts schemas, I review line by line.
 4. Parallel slices, each in its own worktree with a task file (goal, allowed files, acceptance criteria, must-nots).
